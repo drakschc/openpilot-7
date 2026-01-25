@@ -25,7 +25,6 @@ static const AngleSteeringLimits CHANGAN_STEER_LIMITS = {
 static uint16_t changan_eps_scale = 73;  // Default EPS scale (1-100%)
 static bool changan_idd_variant = false;  // Hybrid (iDD) variant flag
 
-static uint16_t changan_cruise_button_prev = 0U;
 
 static uint32_t changan_get_checksum(const CANPacket_t *to_push) {
   return GET_BYTE(to_push, 7);
@@ -67,20 +66,11 @@ static void changan_rx_hook(const CANPacket_t *to_push) {
     return;
   }
 
-  // Cruise button logic - rising edge detection for activation
-  if (addr == CHANGAN_CRUISE_BUTTONS) {
-    // Motorola: 0x28C Byte 1 bit 4 is Button_iACC (0x1000 in word), 0x28C Byte 0 bit 4 is RES+, bit 6 is SET-
-    uint16_t b = (uint16_t)((GET_BYTE(to_push, 1) << 8) | GET_BYTE(to_push, 0));
-    uint16_t current_button = (b & 0x1052U); // iACC, SET-, RES+, Cancel
-
-    bool rising_edge = ((current_button & 0x1050U) != 0U) && ((changan_cruise_button_prev & 0x1050U) == 0U);
-    if (rising_edge) {
-      controls_allowed = true;
-    }
-    if ((current_button & 0x0002U) != 0U) { // Cancel
-      controls_allowed = false;
-    }
-    changan_cruise_button_prev = current_button;
+  // Synchronize controls_allowed with stock ACC state
+  if (addr == CHANGAN_ACC_COMMAND) {
+    uint8_t acc_mode = (GET_BYTE(to_push, 6) >> 4) & 0x07U;
+    // 3=Active, 4=Override, 5=Hold
+    controls_allowed = (acc_mode == 3U || acc_mode == 4U || acc_mode == 5U);
   }
 
   // Speed parsing - handle both petrol and iDD variants
@@ -115,12 +105,7 @@ static bool changan_tx_hook(const CANPacket_t *to_send) {
     if (steer_angle_cmd_checks(to_signed(desired_angle, 16), steer_req, CHANGAN_STEER_LIMITS)) { tx = false; }
   }
 
-  if (addr == CHANGAN_ACC_COMMAND) {
-    bool acc_req = (GET_BYTE(to_send, 6) & 0x80U) != 0U;
-    if (acc_req && !controls_allowed) { tx = false; }
-  }
-
-  if (addr == CHANGAN_STEER_TORQUE || addr == 0x307 || addr == 0x31A) {
+  if (addr == CHANGAN_STEER_TORQUE || addr == 0x307 || addr == 0x31A || addr == CHANGAN_ACC_COMMAND) {
     return true;
   }
 
@@ -130,8 +115,7 @@ static bool changan_tx_hook(const CANPacket_t *to_send) {
 static int changan_fwd_hook(int bus, int addr) {
   if (bus == 0) { return 2; }
   if (bus == 2) {
-    bool block = (addr == CHANGAN_STEER_COMMAND) || (addr == CHANGAN_ACC_COMMAND) ||
-                 (addr == 0x307) || (addr == 0x31A) || (addr == 0x17E);
+    bool block = (addr == CHANGAN_STEER_COMMAND) || (addr == 0x17E);
     if (!block) { return 0; }
   }
   return -1;

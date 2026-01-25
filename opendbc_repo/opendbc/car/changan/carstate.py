@@ -122,34 +122,12 @@ class CarState(CarStateBase):
     ret.steeringPressed = self.steeringPressed
     ret.steerFaultTemporary = safe_get(cp, "GW_17E", "EPS_LatCtrlAvailabilityStatus") == 2
 
-    # 6. 按键激活与限速控制
-    btn_val = safe_get(cp, "buttonEvents", "Button_iACC", 0)
-    self.iacc_enable_switch_button_rising_edge = (btn_val == 1 and self.iacc_enable_switch_button_prev == 0)
-    self.iacc_enable_switch_button_prev = btn_val
-
-    if self.iacc_enable_switch_button_rising_edge:
-      self.cruiseEnable = not self.cruiseEnable
-    elif ret.brakePressed:
-      self.cruiseEnable = False
-
-    if self.cruiseEnable and not self.cruiseEnablePrev:
-      self.cruiseSpeed = carspd if self.cruiseSpeed == 0 else self.cruiseSpeed
-
-    # 5kph 步进逻辑
-    btn_res = safe_get(cp, "buttonEvents", "Button_ACC_RESPlus", 0)
-    btn_set = safe_get(cp, "buttonEvents", "Button_SETReduce", 0)
-
-    if btn_res == 1 and self.buttonPlus == 0 and self.cruiseEnable:
-      self.cruiseSpeed = ((self.cruiseSpeed // 5) + 1) * 5
-    if btn_set == 1 and self.buttonReduce == 0 and self.cruiseEnable:
-      self.cruiseSpeed = max((((self.cruiseSpeed // 5) - 1) * 5), 0)
-
-    self.buttonPlus = btn_res
-    self.buttonReduce = btn_set
-    self.cruiseEnablePrev = self.cruiseEnable
-
-    ret.cruiseState.enabled = self.cruiseEnable
-    ret.cruiseState.speed = self.cruiseSpeed * CV.KPH_TO_MS
+    # 6. Stock Cruise State (for Lateral-only OP)
+    # ACCMode 3/4 are active states
+    acc_mode = safe_get(cp_cam, "GW_244", "ACC_ACCMode", 0)
+    ret.cruiseState.enabled = acc_mode in (3, 4, 5) # 3=Active, 4=Override, 5=Hold?
+    ret.cruiseState.available = acc_mode > 0
+    ret.cruiseState.speed = safe_get(cp_cam, "GW_307", "vCruise", 0) * CV.KPH_TO_MS
 
     # 7. 安全信号镜像与故障捕捉
     ret.accFaulted = safe_get(cp_cam, "GW_244", "ACC_ACCMode") == 7 or safe_get(cp_cam, "GW_31A", "ACC_IACCHWAMode") == 7

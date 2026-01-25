@@ -87,8 +87,8 @@ BO_ 422 GW_1A6: 8 XXX
 BO_ 442 GW_1BA: 32 XXX
  SG_ STEER_LIMIT_Down : 7|8@0+ (1,0) [0|255] "" XXX
  SG_ STEER_LIMIT_Up : 15|8@0+ (1,0) [0|255] "" XXX
- SG_ ACC_SteeringAngleReq_1BA : 16|1@0+ (1,0) [0|1] "" XXX
- SG_ ACC_SteeringAngleSub_1BA : 31|16@0- (0.1,0) [0|65535] "" XXX
+ SG_ ACC_SteeringAngleSub_1BA : 31|12@0+ (1,0) [0|4095] "" XXX
+ SG_ ACC_SteeringAngleReq_1BA : 35|1@0+ (1,0) [0|1] "" XXX
  SG_ Counter_1BA : 51|4@0+ (1,0) [0|15] "" XXX
  SG_ CHECKSUM : 63|8@0+ (1,0) [0|255] "" XXX
 

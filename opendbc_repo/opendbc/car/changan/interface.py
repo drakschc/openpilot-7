@@ -46,8 +46,8 @@ class CarInterface(CarInterfaceBase):
     ret.centerToFront = ret.wheelbase * 0.44
 
     # Longitudinal control configuration
-    ret.openpilotLongitudinalControl = True
-    ret.pcmCruise = False
+    ret.openpilotLongitudinalControl = False
+    ret.pcmCruise = True
     ret.autoResumeSng = candidate in NO_STOP_TIMER_CAR
     ret.minEnableSpeed = -1.
     ret.longitudinalActuatorDelay = 0.35
