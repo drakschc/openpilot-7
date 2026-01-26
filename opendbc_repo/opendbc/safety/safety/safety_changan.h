@@ -116,7 +116,7 @@ static bool changan_tx_hook(const CANPacket_t *to_send) {
 static int changan_fwd_hook(int bus, int addr) {
   if (bus == 0) { return 2; }
   if (bus == 2) {
-    bool block = (addr == CHANGAN_STEER_COMMAND) || (addr == 0x17E);
+    bool block = (addr == CHANGAN_STEER_COMMAND) || (addr == 0x17E) || (addr == CHANGAN_ADAS_INFO);
     if (!block) { return 0; }
   }
   return -1;

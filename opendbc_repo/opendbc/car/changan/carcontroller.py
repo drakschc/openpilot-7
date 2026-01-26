@@ -101,8 +101,19 @@ class CarController(CarControllerBase):
     if CS.sigs17e:
       can_sends.append(changancan.create_eps_control(self.packer, CS.sigs17e, lat_active, self.counter_17e))
 
-    # Lateral-only mode: We do NOT send 0x244, 0x307, or 0x31A.
-    # We let the stock ECU handle these by forwarding them in safety_changan.h.
+    # -------------------------------------------------------------------------
+    # 2. 仪表 HUD 状态显示 (ACC HUD)
+    # -------------------------------------------------------------------------
+    # Lateral-only mode: We still send 0x31A to override dash icons (HWA/IACC status).
+    # Forwarding for 0x31A is BLOCKED in safety_changan.h.
+    if self.frame % 10 == 0:
+      self.counter_31a = (self.counter_31a + 1) & 0xF
+      if CS.sigs31a:
+        # Use IACC mode 3 (Green) when active, 0 when inactive.
+        # HWA mode 2 (Blue) is fixed in changancan.py based on enabled state.
+        can_sends.append(changancan.create_acc_hud(self.packer, CS.sigs31a, self.counter_31a, lat_active, CS.steeringPressed))
+
+    # ACC control (0x244) and speed sync (0x307) remain forwarded for now.
 
     # 更新执行器状态回执
     new_actuators = actuators.as_builder()

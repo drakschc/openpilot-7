@@ -135,6 +135,7 @@ def create_acc_hud(packer, msg, counter, enabled, steering_pressed):
       "cruiseState": 1 if enabled else 0,
       "steeringPressed": 1 if steering_pressed else 0,
       "ACC_IACCHWAMode": 3 if enabled else 0, # 模式 3 开启 IACC 图标
+      "ACC_HWAMode": 2 if enabled else 0,     # 模式 2 开启 HWA 蓝色图标
       "Counter_36D": counter,
       "COUNTER_2": counter,
       "COUNTER_3": counter,
