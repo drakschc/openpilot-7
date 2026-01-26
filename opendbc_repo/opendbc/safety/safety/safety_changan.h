@@ -61,16 +61,17 @@ static void changan_rx_hook(const CANPacket_t *to_push) {
   int addr = GET_ADDR(to_push);
   int bus = GET_BUS(to_push);
 
-  // Only process bus 0
-  if (bus != 0) {
-    return;
+  // Process messages from both Drivetrain (Bus 0) and Camera (Bus 2)
+  // controls_allowed sync: Stock ACC system is on Bus 2 (Camera)
+  if ((bus == 2) && (addr == CHANGAN_ACC_COMMAND)) {
+    uint8_t acc_mode = (GET_BYTE(to_push, 6) >> 4) & 0x07U;
+    // 2=Standby/Ready?, 3=Active, 4=Override, 5=Hold
+    controls_allowed = (acc_mode == 2U || acc_mode == 3U || acc_mode == 4U || acc_mode == 5U);
   }
 
-  // Synchronize controls_allowed with stock ACC state
-  if (addr == CHANGAN_ACC_COMMAND) {
-    uint8_t acc_mode = (GET_BYTE(to_push, 6) >> 4) & 0x07U;
-    // 3=Active, 4=Override, 5=Hold
-    controls_allowed = (acc_mode == 3U || acc_mode == 4U || acc_mode == 5U);
+  // Only process standard RX messages from bus 0
+  if (bus != 0) {
+    return;
   }
 
   // Speed parsing - handle both petrol and iDD variants
@@ -138,15 +139,17 @@ static safety_config changan_init(uint16_t param) {
 
   static RxCheck changan_rx_checks[] = {
     // Critical steering angle message (100Hz) - checksum validated
-    {.msg = {{CHANGAN_STEER_ANGLE, 0, 8, .frequency = 100U}, {0}, {0}}},
+    {.msg = {{CHANGAN_STEER_ANGLE, 0, 8, .frequency = 100U, .max_counter = 15U}, {0}, {0}}},
     // Cruise control buttons (10Hz) - checksum validated
-    {.msg = {{CHANGAN_CRUISE_BUTTONS, 0, 8, .frequency = 10U}, {0}, {0}}},
+    {.msg = {{CHANGAN_CRUISE_BUTTONS, 0, 8, .frequency = 10U, .max_counter = 15U}, {0}, {0}}},
     // Wheel speed messages - support both variants (50Hz) - checksum validated
-    {.msg = {{CHANGAN_WHEEL_SPEEDS, 0, 8, .frequency = 50U},
-             {CHANGAN_IDD_WHEEL_SPEEDS, 0, 8, .frequency = 50U}, {0}}},
+    {.msg = {{CHANGAN_WHEEL_SPEEDS, 0, 8, .frequency = 50U, .max_counter = 15U},
+             {CHANGAN_IDD_WHEEL_SPEEDS, 0, 8, .frequency = 50U, .max_counter = 15U}, {0}}},
     // Pedal data messages - support both variants (50Hz) - checksum validated
-    {.msg = {{CHANGAN_PEDAL_DATA, 0, 8, .frequency = 50U},
-             {CHANGAN_IDD_PEDAL_DATA, 0, 8, .frequency = 50U}, {0}}},
+    {.msg = {{CHANGAN_PEDAL_DATA, 0, 8, .frequency = 50U, .max_counter = 15U},
+             {CHANGAN_IDD_PEDAL_DATA, 0, 8, .frequency = 50U, .max_counter = 15U}, {0}}},
+    // Stock Camera ACC Command (50Hz) - checksum validated (Bus 2)
+    {.msg = {{CHANGAN_ACC_COMMAND, 2, 32, .frequency = 50U, .max_counter = 15U}, {0}, {0}}},
   };
 
   return BUILD_SAFETY_CFG(changan_rx_checks, CHANGAN_TX_MSGS);

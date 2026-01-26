@@ -103,14 +103,26 @@ BO_ 518 NEW_MSG_206: 8 XXX
 BO_ 520 NEW_MSG_208: 8 XXX
  SG_ NEW_SIGNAL_1 : 7|16@0+ (0.78125,0) [0|65535] "" XXX
 
+BO_ 523 NEW_MSG_20B: 64 XXX
+ SG_ NEW_SIGNAL_3 : 51|4@0+ (1,0) [0|15] "" XXX
+ SG_ NEW_SIGNAL_4 : 63|8@0+ (1,0) [0|255] "" XXX
+ SG_ NEW_SIGNAL_1 : 115|4@0+ (1,0) [0|15] "" XXX
+ SG_ NEW_SIGNAL_2 : 127|8@0+ (1,0) [0|255] "" XXX
+ SG_ NEW_SIGNAL_5 : 243|4@0+ (1,0) [0|15] "" XXX
+ SG_ NEW_SIGNAL_6 : 255|8@0+ (1,0) [0|255] "" XXX
+ SG_ NEW_SIGNAL_7 : 307|4@0+ (1,0) [0|15] "" XXX
+ SG_ NEW_SIGNAL_8 : 319|8@0+ (1,0) [0|255] "" XXX
+ SG_ NEW_SIGNAL_9 : 491|4@0+ (1,0) [0|15] "" XXX
+ SG_ NEW_SIGNAL_10 : 511|8@0+ (1,0) [0|255] "" XXX
+
 BO_ 580 GW_244: 32 XXX
  SG_ ACC_Acceleration_24E : 7|16@0- (0.001,-25.6) [-10|10] "m/s2" XXX
  SG_ ACC_AEBCtrlType : 34|3@0+ (1,0) [0|7] "" XXX
  SG_ ACC_FCWPreWarning : 35|1@0+ (1,0) [0|1] "" XXX
- SG_ ACC_ACCEnable : 44|1@0+ (1,0) [0|1] "" XXX
+ SG_ ACC_ACCEnable : 42|1@0+ (1,0) [0|1] "" XXX
+ SG_ ACC_ACCReq : 44|1@0+ (1,0) [0|1] "" XXX
  SG_ ACC_RollingCounter_24E : 51|4@0+ (1,0) [0|15] "" XXX
  SG_ ACC_ACCMode : 54|3@0+ (1,0) [0|7] "" XXX
- SG_ ACC_ACCReq : 55|1@0+ (1,0) [0|1] "" XXX
  SG_ CHECKSUM : 63|8@0+ (1,0) [0|255] "" XXX
  SG_ sig_099 : 103|16@0+ (1,0) [-32|32] "" XXX
  SG_ COUNTER_1 : 115|4@0+ (1,0) [0|15] "" XXX
@@ -126,8 +138,8 @@ BO_ 591 GW_24F: 8 XXX
  SG_ CHECKSUM : 63|8@0+ (1,0) [0|255] "" XXX
 
 BO_ 651 GW_28B: 8 XXX
- SG_ rightBlinker : 19|2@0+ (1,0) [0|3] "" XXX
- SG_ leftBlinker : 22|2@0+ (1,0) [0|3] "" XXX
+ SG_ rightBlinker : 19|1@0+ (1,0) [0|1] "" XXX
+ SG_ leftBlinker : 21|1@0+ (1,0) [0|1] "" XXX
  SG_ doorOpen : 23|1@0+ (1,0) [0|1] "" XXX
  SG_ COUNTER : 51|4@0+ (1,0) [0|15] "" XXX
  SG_ CHECKSUM : 63|8@0+ (1,0) [0|255] "" XXX
@@ -178,8 +190,6 @@ CM_ BO_ 378 "Z6 idd speed";
 CM_ SG_ 384 steeringAngleDeg "1";
 CM_ SG_ 422 brakePressed "IDD";
 CM_ BO_ 591 "EPS_591";
-CM_ SG_ 651 rightBlinker "2 right";
-CM_ SG_ 651 leftBlinker "1 left";
 CM_ SG_ 651 doorOpen "0 open";
 CM_ BO_ 652 "GW_28C";
 CM_ BO_ 824 "gear info";

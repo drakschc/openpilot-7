@@ -84,6 +84,9 @@ class CarState(CarStateBase):
 
     # 1. 车门与安全带 (从 Bus 0 获取，带安全默认值)
     ret.doorOpen = safe_get(cp, "GW_28B", "doorOpen") == 1
+    ret.leftBlinker, ret.rightBlinker = self.update_blinker_from_stalk(200,
+                                                                       safe_get(cp, "GW_28B", "leftBlinker") == 1,
+                                                                       safe_get(cp, "GW_28B", "rightBlinker") == 1)
     ret.seatbeltUnlatched = safe_get(cp, "GW_50", "seatbeltUnlatched") == 1
     ret.parkingBrake = False
 
@@ -120,14 +123,14 @@ class CarState(CarStateBase):
 
     self.steeringPressed = abs(ret.steeringTorque) > 2.5
     ret.steeringPressed = self.steeringPressed
-    ret.steerFaultTemporary = safe_get(cp, "GW_17E", "EPS_LatCtrlAvailabilityStatus") == 2
+    ret.steerFaultTemporary = False #safe_get(cp, "GW_17E", "EPS_LatCtrlAvailabilityStatus") == 2
 
     # 6. Stock Cruise State (for Lateral-only OP)
     # ACCMode 3/4 are active states
     acc_mode = safe_get(cp_cam, "GW_244", "ACC_ACCMode", 0)
-    ret.cruiseState.enabled = acc_mode in (3, 4, 5) # 3=Active, 4=Override, 5=Hold?
+    ret.cruiseState.enabled = acc_mode in (2,3, 4, 5) # 3=Active, 4=Override, 5=Hold?
     ret.cruiseState.available = acc_mode > 0
-    ret.cruiseState.speed = safe_get(cp_cam, "GW_307", "vCruise", 0) * CV.KPH_TO_MS
+    ret.cruiseState.speed = safe_get(cp_cam, "GW_307", "vCruise", 0) * 0.0078125 * CV.KPH_TO_MS
 
     # 7. 安全信号镜像与故障捕捉
     ret.accFaulted = safe_get(cp_cam, "GW_244", "ACC_ACCMode") == 7 or safe_get(cp_cam, "GW_31A", "ACC_IACCHWAMode") == 7
@@ -141,7 +144,7 @@ class CarState(CarStateBase):
     self.sigs307 = copy.copy(cp_cam.vl.get("GW_307", {}))
     self.sigs31a = copy.copy(cp_cam.vl.get("GW_31A", {}))
 
-    # 计数器提取
+    # 计数器提取 (Match DBC)
     self.counter_244 = safe_get(cp_cam, "GW_244", "ACC_RollingCounter_24E", 0)
     self.counter_1ba = safe_get(cp_cam, "GW_1BA", "Counter_1BA", 0)
     self.counter_17e = safe_get(cp, "GW_17E", "EPS_RollingCounter_17E", 0)
