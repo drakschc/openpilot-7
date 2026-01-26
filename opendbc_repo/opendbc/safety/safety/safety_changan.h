@@ -61,6 +61,18 @@ static void changan_rx_hook(const CANPacket_t *to_push) {
   int addr = GET_ADDR(to_push);
   int bus = GET_BUS(to_push);
 
+  // 🆕 新增：允许通过巡航按钮激活横向控制（类似丰田模式）
+  if ((bus == 0) && (addr == CHANGAN_CRUISE_BUTTONS)) {
+    uint8_t cruise_button = GET_BYTE(to_push, 0) & 0x07U;
+    // 检测巡航激活按钮（根据您的 DBC 调整位定义）
+    if (cruise_button == 0x01U || cruise_button == 0x02U) {
+      controls_allowed = true;
+    }
+    if (cruise_button == 0x04U) {  // 取消按钮
+      controls_allowed = false;
+    }
+  }
+
   // Process messages from both Drivetrain (Bus 0) and Camera (Bus 2)
   // controls_allowed sync: Stock ACC system is on Bus 2 (Camera)
   if ((bus == 2) && (addr == CHANGAN_ACC_COMMAND)) {
